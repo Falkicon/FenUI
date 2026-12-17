@@ -7,6 +7,10 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 --------------------------------------------------------------------------------
 -- Curated Layout Registry
 -- These are the recommended Blizzard layouts for common use cases
@@ -107,7 +111,8 @@ end
 local BORDER_EDGES = { "Top", "Bottom", "Left", "Right" }
 
 -- Frames with a custom border, re-snapped when the UI scale changes (weak keys)
-local borderedFrames = setmetatable({}, { __mode = "k" })
+FenUI.borderedFrames = FenUI.borderedFrames or setmetatable({}, { __mode = "k" })
+local borderedFrames = FenUI.borderedFrames
 
 --- Snap a UI-unit size to whole physical pixels at the frame's effective scale.
 --- Without this, a 1-unit edge renders 0-2px wide (or blurry) depending on UI scale.
@@ -282,13 +287,13 @@ end)
 
 -- Re-color borders on theme change. Themed frames (e.g. Layouts) refresh their
 -- own border from RefreshTheme, after their background, so skip them here.
-FenUI:OnThemeChanged(function()
+FenUI.themeChangeCallbacks.borderedFrames = function()
 	for frame in pairs(borderedFrames) do
 		if not FenUI:IsThemedFrame(frame) then
 			FenUI:RefreshBorder(frame)
 		end
 	end
-end)
+end
 
 --- Update the color of an existing border
 ---@param frame Frame The frame with a border

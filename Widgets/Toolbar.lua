@@ -7,6 +7,10 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 --------------------------------------------------------------------------------
 -- Toolbar Mixin
 --------------------------------------------------------------------------------

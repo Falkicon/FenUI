@@ -4,6 +4,10 @@
 -- A declarative animation system wrapping WoW's native AnimationGroup API.
 --------------------------------------------------------------------------------
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 local Animation = {}
 FenUI.Animation = Animation
 

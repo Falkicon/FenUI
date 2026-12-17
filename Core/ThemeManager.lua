@@ -7,10 +7,15 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 --------------------------------------------------------------------------------
 -- Theme Definitions
 --------------------------------------------------------------------------------
 
+local previousThemes = FenUI.Themes
 FenUI.Themes = {
 	-- Default theme - "Obsidian": the semantic token defaults in Tokens.lua
 	Default = {
@@ -50,6 +55,7 @@ FenUI.Themes = {
 		},
 	},
 }
+FenUI.CarryOver(FenUI.Themes, previousThemes)
 
 --------------------------------------------------------------------------------
 -- Theme Manager Module

@@ -5,7 +5,7 @@ All notable changes to FenUI will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 
-## [Unreleased]
+## [3.1.0] - Unreleased
 
 Visual polish and quality pass, then the Obsidian aesthetic pass.
 
@@ -13,6 +13,7 @@ Visual polish and quality pass, then the Obsidian aesthetic pass.
 - **VirtualList** - rows were zero wide when items were set while the list was hidden. The list now lays out again when it is shown and when its viewport resizes (#2).
 - **Panel** - the subtitle drew over whatever sat at the top of the safe zone, such as a tab bar. It now has its own band under the title strip (new `subtitleHeight` layout constant, 20), and the safe zone, with the slots and content frame anchored to it, starts below that band while a subtitle is set. `SetSubtitle("")` gives the space back. `CreatePanel` now honors `subtitle` in its config (#3).
 - **MultiLineEditBox** - text sat cramped against the box's edge. It is now inset by `spacingInset` (8px, was 4px), and a `padding` option takes a spacing token or pixels (#4).
+- **Embedded copies** - every addon's copy shares the `FenUI` global, and the last one loaded used to reset the themes, tokens and registries and point `ADDON_PATH` at itself. Now only a newer version replaces the loaded copy, and it keeps registered themes, added tokens, the active theme, registered frames and callbacks (#5). Copies older than 3.1.0 still reset everything when they load last, so update every addon that embeds FenUI. **Bump `VERSION` in `Core/FenUI.lua` (and the TOC) for every change you ship**, or an addon that loads an equal version first wins.
 
 ### Fixed (theme switching)
 - **Theme changes now re-color every widget** - `SetGlobalTheme` used to refresh only registered Panels. Layout backgrounds (color and gradient), cell backgrounds, custom-pack borders, drop shadows, Grid rows (including pooled ones), the Tabs underline and baseline, Image/ImageButton token tints, and the ThemePicker selection bar kept the old theme's colors until they were rebuilt. They now re-resolve their tokens on the next theme change.

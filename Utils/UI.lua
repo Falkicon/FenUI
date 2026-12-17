@@ -3,6 +3,10 @@
 -- UI helpers, frame resolution, and visibility guards.
 --------------------------------------------------------------------------------
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 local Utils = FenUI.Utils
 
 --- Returns the current mouse focus frame.

@@ -11,11 +11,16 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 --------------------------------------------------------------------------------
 -- Global Tokens (Primitives)
 -- These are raw values that never change. Semantic tokens reference these.
 --------------------------------------------------------------------------------
 
+local previousTokens = FenUI.Tokens
 FenUI.Tokens = {
 	-- Color primitives (raw RGBA values)
 	colors = {
@@ -345,6 +350,13 @@ FenUI.Tokens.layout = {
 --------------------------------------------------------------------------------
 
 FenUI.Tokens.currentOverrides = {}
+
+-- Keep tokens that addons added to an older copy, and the active theme's overrides
+for category, old in pairs(previousTokens or {}) do
+	if type(old) == "table" then
+		FenUI.Tokens[category] = FenUI.CarryOver(FenUI.Tokens[category] or {}, old)
+	end
+end
 
 --------------------------------------------------------------------------------
 -- Token Resolution Functions
