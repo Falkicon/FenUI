@@ -309,6 +309,7 @@ FenUI.Tokens.layout = {
 	-- Panel structure
 	panelPadding = 24, -- Default internal edge padding (24px safe for Blizzard borders)
 	headerHeight = 24, -- Standard Blizzard header bar height
+	subtitleHeight = 20, -- Panel subtitle band under the header
 	footerHeight = 32, -- Standard footer area height
 
 	-- Content structure
