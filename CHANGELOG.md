@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 Visual polish and quality pass, then the Obsidian aesthetic pass.
 
+### Fixed (embedding and layout)
+- **VirtualList** - rows were zero wide when items were set while the list was hidden. The list now lays out again when it is shown and when its viewport resizes (#2).
+
 ### Fixed (theme switching)
 - **Theme changes now re-color every widget** - `SetGlobalTheme` used to refresh only registered Panels. Layout backgrounds (color and gradient), cell backgrounds, custom-pack borders, drop shadows, Grid rows (including pooled ones), the Tabs underline and baseline, Image/ImageButton token tints, and the ThemePicker selection bar kept the old theme's colors until they were rebuilt. They now re-resolve their tokens on the next theme change.
 - **Explicit borders survive theme changes** - `ThemeManager:ApplyToFrame` replaced any frame's border with `theme.layout`. Now a Panel created with `layout = "..."`, or any Layout whose border was set with `SetBorder`, keeps its border and only picks up the new colors. A Panel with no `layout` still follows the theme.
