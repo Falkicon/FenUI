@@ -7,10 +7,15 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 --------------------------------------------------------------------------------
 -- Theme Definitions
 --------------------------------------------------------------------------------
 
+local previousThemes = FenUI.Themes
 FenUI.Themes = {
 	-- Default theme - "Obsidian": the semantic token defaults in Tokens.lua
 	Default = {
@@ -50,6 +55,7 @@ FenUI.Themes = {
 		},
 	},
 }
+FenUI.CarryOver(FenUI.Themes, previousThemes)
 
 --------------------------------------------------------------------------------
 -- Theme Manager Module
@@ -143,9 +149,10 @@ function FenUI.ThemeManager:ApplyToFrame(frame, themeName)
 		return false
 	end
 
-	-- Apply the border (custom pack or native layout)
-	if theme.layout and frame.fenUISupportsLayout and frame.SetBorder then
-		frame:SetBorder(theme.layout)
+	-- Apply the theme's border (custom pack or native layout), unless the frame
+	-- configured its own. The second argument marks the border as theme-driven.
+	if theme.layout and frame.fenUISupportsLayout and frame.SetBorder and not frame.fenUIExplicitBorder then
+		frame:SetBorder(theme.layout, true)
 	end
 
 	-- Apply Blizzard textureKit if using legacy NineSlice

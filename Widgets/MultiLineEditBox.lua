@@ -7,9 +7,16 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 --------------------------------------------------------------------------------
 -- MultiLineEditBox Mixin
 --------------------------------------------------------------------------------
+
+-- Space between the box's edge and its text
+local DEFAULT_PADDING = "spacingInset"
 
 local MultiLineEditBoxMixin = {}
 
@@ -18,7 +25,7 @@ function MultiLineEditBoxMixin:Init(config)
 
 	-- Create scroll panel
 	local scrollBarWidth = FenUI:GetLayout("scrollBarWidth") or 20
-	local padding = FenUI:GetSpacing("spacingTight")
+	local padding = FenUI:GetSpacing(config.padding or DEFAULT_PADDING)
 	self.scrollPanel = FenUI:CreateScrollPanel(self, {
 		padding = padding,
 		showScrollBar = true,
@@ -264,10 +271,12 @@ end
 
 --- Create a multi-line edit box with scroll support
 ---@param parent Frame Parent frame
----@param config table Configuration
+---@param config table Configuration; `padding` (spacing token or pixels) insets the text
 ---@return Frame editBox
 function FenUI:CreateMultiLineEditBox(parent, config)
 	config = config or {}
+
+	local padding = FenUI:GetSpacing(config.padding or DEFAULT_PADDING)
 
 	-- We use a Layout as the container for border/background
 	local container = self:CreateLayout(parent, {
@@ -275,7 +284,7 @@ function FenUI:CreateMultiLineEditBox(parent, config)
 		border = config.border or "Inset",
 		background = config.background or "surfaceInset",
 		width = config.width or 400,
-		height = config.height or (config.numLines and (config.numLines * 14 + 10)) or 200,
+		height = config.height or (config.numLines and (config.numLines * 14 + padding * 2 + 2)) or 200,
 	})
 
 	FenUI.Mixin(container, MultiLineEditBoxMixin)

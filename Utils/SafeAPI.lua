@@ -3,6 +3,10 @@
 -- pcall-wrapped WoW API calls for Midnight and legacy compatibility.
 --------------------------------------------------------------------------------
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 local Utils = FenUI.Utils
 
 -- Internal cache for performance

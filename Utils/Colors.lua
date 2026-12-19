@@ -3,6 +3,10 @@
 -- Shared color constants and color utility functions.
 --------------------------------------------------------------------------------
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 local Utils = FenUI.Utils
 
 Utils.Colors = Utils.Colors or {}

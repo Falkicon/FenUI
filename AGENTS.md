@@ -140,6 +140,11 @@ FenUI.Utils:ApplySize(frame, w, h, constraints) -- Low-level sizing engine
 
 ### Widget Creation Pattern
 
+Every file except `Core/FenUI.lua` starts with a `skipLoad` check, so an older embedded copy
+leaves the loaded one alone (`Tests/Embedding_spec.lua` enforces it). State that must survive a
+newer copy taking over lives on `FenUI`, not in a file local. Bump `VERSION` in
+`Core/FenUI.lua` and the TOC for every change you ship.
+
 All widgets follow this structure:
 
 ```lua

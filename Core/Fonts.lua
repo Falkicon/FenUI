@@ -22,6 +22,10 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 local TYPE_SCALE = {
 	-- name = { size, line spacing }
 	FenUIFontCaption = { 10, 2 },

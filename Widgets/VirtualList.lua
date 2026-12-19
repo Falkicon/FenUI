@@ -15,6 +15,10 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 local VirtualListMixin = {}
 
 function VirtualListMixin:Init(config)
@@ -65,6 +69,16 @@ function VirtualListMixin:Init(config)
 
 	-- Size changed handler
 	self:SetScript("OnSizeChanged", function()
+		self:UpdateLayout()
+	end)
+
+	-- Rows take their width from the viewport, which can be 0 while the list is
+	-- hidden. Lay out again when it is shown and when the viewport itself resizes.
+	-- On the scroll frame, so a consumer's own SetScript on the list can't drop it.
+	self.scrollFrame:SetScript("OnShow", function()
+		self:UpdateLayout()
+	end)
+	self.scrollFrame:SetScript("OnSizeChanged", function()
 		self:UpdateLayout()
 	end)
 

@@ -12,10 +12,54 @@
 FenUI = FenUI or {}
 
 --------------------------------------------------------------------------------
+-- Embedded Copies
+--
+-- Every addon that embeds FenUI loads its own copy into this one global. Like
+-- LibStub, only a newer copy replaces the one already loaded; an older or equal
+-- copy skips all of its files (each starts with a `skipLoad` check). A newer copy
+-- keeps the shared state: registered themes, tokens and frames, and callbacks.
+--
+-- Copies older than 3.1.0 have no such check and still replace everything.
+--------------------------------------------------------------------------------
+
+local VERSION = "3.1.0"
+
+--- Whether version `a` ("major.minor.patch") is newer than `b`
+local function IsNewerVersion(a, b)
+	local nextA, nextB = a:gmatch("%d+"), tostring(b):gmatch("%d+")
+	for _ = 1, 3 do
+		local partA, partB = tonumber(nextA() or 0), tonumber(nextB() or 0)
+		if partA ~= partB then
+			return partA > partB
+		end
+	end
+	return false
+end
+
+FenUI.skipLoad = FenUI.VERSION ~= nil and not IsNewerVersion(VERSION, FenUI.VERSION)
+if FenUI.skipLoad then
+	return
+end
+
+--- Copy entries that only the replaced copy's table has (added by consumers) into
+--- the new one. The new copy's own entries win.
+---@param new table
+---@param old table|nil
+---@return table new
+function FenUI.CarryOver(new, old)
+	for key, value in pairs(old or {}) do
+		if new[key] == nil then
+			new[key] = value
+		end
+	end
+	return new
+end
+
+--------------------------------------------------------------------------------
 -- Version and Metadata
 --------------------------------------------------------------------------------
 
-FenUI.VERSION = "3.0.0"
+FenUI.VERSION = VERSION
 FenUI.AUTHOR = "Fen"
 FenUI.NAME = "FenUI"
 
@@ -74,7 +118,7 @@ FenUI.ADDON_PATH = DetectAddonPath()
 -- Debug Mode
 --------------------------------------------------------------------------------
 
-FenUI.debugMode = false
+FenUI.debugMode = FenUI.debugMode or false
 
 --- Print a message with FenUI prefix
 ---@param ... any Values to print
@@ -101,8 +145,8 @@ end
 -- Frame Registry (for global theme changes)
 --------------------------------------------------------------------------------
 
-FenUI.registeredFrames = {}
-FenUI.frameCount = 0
+FenUI.registeredFrames = FenUI.registeredFrames or {}
+FenUI.frameCount = FenUI.frameCount or 0
 
 --- Register a frame for global theme updates
 ---@param frame Frame The frame to register
@@ -146,8 +190,8 @@ end
 -- Global Theme State
 --------------------------------------------------------------------------------
 
-FenUI.currentGlobalTheme = "Default"
-FenUI.themeChangeCallbacks = {}
+FenUI.currentGlobalTheme = FenUI.currentGlobalTheme or "Default"
+FenUI.themeChangeCallbacks = FenUI.themeChangeCallbacks or {}
 
 --- Register a callback for global theme changes
 ---@param callback function Callback function(themeName)
@@ -162,6 +206,69 @@ end
 ---@param callbackId number
 function FenUI:RemoveThemeChangedCallback(callbackId)
 	self.themeChangeCallbacks[callbackId] = nil
+end
+
+--------------------------------------------------------------------------------
+-- Themed Frame Registry
+--
+-- Lightweight refresh path for widgets that resolve token colors once at
+-- creation. A widget registers itself and implements :RefreshTheme(); a global
+-- theme change calls it on every registered frame. Keys are weak so pooled or
+-- discarded frames are never pinned by the registry. Values must not reference
+-- the frame (Lua 5.1 has no ephemerons: a closure over the key keeps it alive).
+--------------------------------------------------------------------------------
+
+FenUI.themedFrames = FenUI.themedFrames or setmetatable({}, { __mode = "k" })
+local themedFrames = FenUI.themedFrames
+
+--- Register a frame whose :RefreshTheme() runs on global theme changes
+---@param frame Frame A frame implementing RefreshTheme()
+---@return Frame frame
+function FenUI:RegisterThemedFrame(frame)
+	if frame then
+		themedFrames[frame] = true
+	end
+	return frame
+end
+
+--- Stop refreshing a frame on global theme changes
+---@param frame Frame
+function FenUI:UnregisterThemedFrame(frame)
+	if frame then
+		themedFrames[frame] = nil
+	end
+end
+
+--- Whether a frame refreshes itself on global theme changes
+---@param frame Frame
+---@return boolean
+function FenUI:IsThemedFrame(frame)
+	return frame ~= nil and themedFrames[frame] ~= nil
+end
+
+--- Re-resolve token colors on every registered frame
+---@return number count Frames refreshed
+function FenUI:RefreshThemedFrames()
+	-- Snapshot first: a refresh may create (and register) frames, and adding
+	-- keys to a table during pairs() is undefined
+	local frames = {}
+	for frame in pairs(themedFrames) do
+		frames[#frames + 1] = frame
+	end
+	for _, frame in ipairs(frames) do
+		if frame.RefreshTheme then
+			local ok, err = pcall(frame.RefreshTheme, frame)
+			if not ok then
+				self:Debug("RefreshTheme error:", err)
+			end
+		end
+	end
+	return #frames
+end
+
+-- FenUI's own callbacks have named keys, so a newer copy replaces them
+FenUI.themeChangeCallbacks.themedFrames = function()
+	FenUI:RefreshThemedFrames()
 end
 
 --- Fire theme change callbacks

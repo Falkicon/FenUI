@@ -14,6 +14,10 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 --------------------------------------------------------------------------------
 -- Panel Mixin
 --------------------------------------------------------------------------------
@@ -33,6 +37,8 @@ function PanelMixin:Init(config)
 
 	-- Mark as supporting layouts for theme system
 	self.fenUISupportsLayout = true
+	-- Only an explicit `layout` pins the border; otherwise it follows the theme
+	self.fenUIExplicitBorder = config.layout and true or false
 
 	-- Windows are toplevel: clicking raises them, and they raise when shown, so two
 	-- windows in the same strata stack as whole units instead of interleaving
@@ -59,6 +65,10 @@ function PanelMixin:Init(config)
 
 	if config.title then
 		self:SetTitle(config.title)
+	end
+
+	if config.subtitle then
+		self:SetSubtitle(config.subtitle)
 	end
 
 	if config.movable then
@@ -192,7 +202,9 @@ function PanelMixin:SetSubtitle(text)
 
 	self.subtitleText:SetText(text)
 	self.subtitleText:ClearAllPoints()
-	self.subtitleText:SetPoint("TOP", self.titleText or self, "BOTTOM", 0, -2)
+	-- Below the title strip, in the band UpdateSafeZone reserves for it
+	self.subtitleText:SetPoint("TOP", self, "TOP", 0, -(self.safeZoneInsets.top + 2))
+	self:UpdateSafeZone()
 end
 
 function PanelMixin:GetSubtitle()
@@ -311,8 +323,21 @@ function PanelMixin:CreateSafeZone()
 		top = top + FenUI:GetLayout("headerHeight") -- Space for title text
 	end
 
-	self.safeZone:SetPoint("TOPLEFT", self, "TOPLEFT", left, -top)
-	self.safeZone:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -right, bottom)
+	self.safeZoneInsets = { left = left, right = right, top = top, bottom = bottom }
+	self:UpdateSafeZone()
+end
+
+--- Anchor the safe zone, starting it below the subtitle while there is one
+function PanelMixin:UpdateSafeZone()
+	local insets = self.safeZoneInsets
+	local top = insets.top
+	if self:GetSubtitle() ~= "" then
+		top = top + FenUI:GetLayout("subtitleHeight")
+	end
+
+	self.safeZone:ClearAllPoints()
+	self.safeZone:SetPoint("TOPLEFT", self, "TOPLEFT", insets.left, -top)
+	self.safeZone:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -insets.right, insets.bottom)
 end
 
 function PanelMixin:GetSafeZone()

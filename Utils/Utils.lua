@@ -3,6 +3,10 @@
 -- Main namespace and loader for modular utilities.
 --------------------------------------------------------------------------------
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 FenUI.Utils = FenUI.Utils or {}
 local Utils = FenUI.Utils
 

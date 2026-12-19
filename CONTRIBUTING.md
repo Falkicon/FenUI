@@ -41,6 +41,10 @@ FenUI/
 2. Follow the Mixin + Factory pattern:
 
 ```lua
+if FenUI.skipLoad then
+    return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 local MyWidgetMixin = {}
 
 function MyWidgetMixin:Init(config)

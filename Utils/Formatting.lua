@@ -3,6 +3,10 @@
 -- FenUI-specific formatting utilities (standalone, no external dependencies).
 --------------------------------------------------------------------------------
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 local Utils = FenUI.Utils
 
 --- Formats a duration in seconds to "Xm Ys" or more robust formats.

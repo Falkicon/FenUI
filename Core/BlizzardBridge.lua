@@ -7,6 +7,10 @@
 
 local FenUI = FenUI
 
+if FenUI.skipLoad then
+	return -- A copy at least this new is loaded (Core/FenUI.lua)
+end
+
 --------------------------------------------------------------------------------
 -- Curated Layout Registry
 -- These are the recommended Blizzard layouts for common use cases
@@ -107,7 +111,8 @@ end
 local BORDER_EDGES = { "Top", "Bottom", "Left", "Right" }
 
 -- Frames with a custom border, re-snapped when the UI scale changes (weak keys)
-local borderedFrames = setmetatable({}, { __mode = "k" })
+FenUI.borderedFrames = FenUI.borderedFrames or setmetatable({}, { __mode = "k" })
+local borderedFrames = FenUI.borderedFrames
 
 --- Snap a UI-unit size to whole physical pixels at the frame's effective scale.
 --- Without this, a 1-unit edge renders 0-2px wide (or blurry) depending on UI scale.
@@ -258,6 +263,17 @@ function FenUI:ApplyBorder(frame, borderKey, colorToken, margin)
 	return true
 end
 
+--- Re-apply a frame's border from its stored pack, color token and margin,
+--- re-resolving token colors and pixel snapping
+---@param frame Frame A frame previously bordered with ApplyBorder
+---@return boolean success
+function FenUI:RefreshBorder(frame)
+	if frame and frame.borderApplied and frame.fenUIBorderKey then
+		return self:ApplyBorder(frame, frame.fenUIBorderKey, frame.fenUIBorderColorToken, frame.fenUIBorderMargin)
+	end
+	return false
+end
+
 -- Re-snap borders when the UI scale or resolution changes, otherwise edges
 -- sized for the old scale drift to 0px/2px.
 local scaleWatcher = CreateFrame("Frame")
@@ -265,11 +281,19 @@ scaleWatcher:RegisterEvent("UI_SCALE_CHANGED")
 scaleWatcher:RegisterEvent("DISPLAY_SIZE_CHANGED")
 scaleWatcher:SetScript("OnEvent", function()
 	for frame in pairs(borderedFrames) do
-		if frame.borderApplied and frame.fenUIBorderKey then
-			FenUI:ApplyBorder(frame, frame.fenUIBorderKey, frame.fenUIBorderColorToken, frame.fenUIBorderMargin)
-		end
+		FenUI:RefreshBorder(frame)
 	end
 end)
+
+-- Re-color borders on theme change. Themed frames (e.g. Layouts) refresh their
+-- own border from RefreshTheme, after their background, so skip them here.
+FenUI.themeChangeCallbacks.borderedFrames = function()
+	for frame in pairs(borderedFrames) do
+		if not FenUI:IsThemedFrame(frame) then
+			FenUI:RefreshBorder(frame)
+		end
+	end
+end
 
 --- Update the color of an existing border
 ---@param frame Frame The frame with a border
